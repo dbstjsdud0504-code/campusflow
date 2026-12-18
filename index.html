@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFlow — 대학생 올인원 학습 대시보드</title>
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --surface-soft: #fafafa;
+      --text: #111111;
+      --text-muted: #52525b;
+      --border: #d4d4d8;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --primary-soft: rgba(24, 24, 27, 0.08);
+      --accent: #52525b;
+      --success: #18181b;
+      --success-soft: rgba(24, 24, 27, 0.1);
+      --warning: #3f3f46;
+      --warning-soft: rgba(63, 63, 70, 0.12);
+      --danger: #09090b;
+      --danger-soft: rgba(9, 9, 11, 0.14);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #141417;
+      --surface-soft: #1d1d22;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: #2e2e36;
+      --primary: #f4f4f5;
+      --primary-hover: #e4e4e7;
+      --primary-soft: rgba(244, 244, 245, 0.14);
+      --accent: #a1a1aa;
+      --success: #e4e4e7;
+      --success-soft: rgba(228, 228, 231, 0.14);
+      --warning: #d4d4d8;
+      --warning-soft: rgba(212, 212, 216, 0.14);
+      --danger: #ffffff;
+      --danger-soft: rgba(255, 255, 255, 0.18);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding: 18px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .brand-sub {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-box {
+      text-align: right;
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+    }
+
+    .clock-time {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .clock-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text);
+      transform: none;
+    }
+
+    /* Summary KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    /* Main Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Timer Card */
+    .custom-timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .custom-timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .custom-min-input {
+      width: 68px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.83rem;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .custom-min-input:focus {
+      border-color: var(--primary);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .timer-ring-wrap svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .timer-center {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .timer-digits {
+      font-size: 2.65rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .timer-status {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .subject-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .select-clean {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* AI Coach Card */
+    .coach-card {
+      background: linear-gradient(145deg, var(--primary-soft), var(--surface-soft));
+      border: 1px solid var(--border);
+    }
+
+    .coach-message {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .coach-plan-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .coach-plan-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Forms & Inputs */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input-control {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.87rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Todo List */
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: var(--bg);
+      border-color: var(--primary);
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+
+    .todo-item.done {
+      opacity: 0.6;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .todo-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 2px solid var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      color: var(--bg);
+      transition: all var(--transition);
+    }
+
+    .todo-item.done .todo-check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .todo-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+    }
+
+    .tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .tag-high { background: var(--primary); color: var(--bg); border-color: var(--primary); }
+    .tag-mid { background: var(--warning-soft); color: var(--text); }
+    .tag-low { background: var(--surface); color: var(--text-muted); }
+    .tag-subj { background: var(--primary-soft); color: var(--text); }
+
+    /* Charts */
+    .chart-box {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      align-items: end;
+      height: 155px;
+      padding: 12px 4px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      min-height: 6px;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, var(--primary), var(--accent));
+      transition: height 0.4s ease, opacity 0.2s;
+      opacity: 0.75;
+    }
+
+    .bar-col.today .bar-fill {
+      opacity: 1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+
+    .bar-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bar-labels .today {
+      color: var(--primary);
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .donut-legend {
+      flex: 1;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* D-Day Cards */
+    .dday-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .dday-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .dday-badge {
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .dday-urgent { background: var(--primary); color: var(--bg); }
+    .dday-soon { background: var(--warning-soft); color: var(--text); border: 1px solid var(--border); }
+    .dday-normal { background: var(--primary-soft); color: var(--text); border: 1px solid var(--border); }
+    .dday-past { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Mood & Daily Note */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mood-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all var(--transition);
+    }
+
+    .mood-btn span.emoji {
+      font-size: 1.25rem;
+    }
+
+    .mood-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--bg);
+    }
+
+    .note-area {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .note-area:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Timetable */
+    .tt-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .tt-tab {
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .tt-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--bg);
+    }
+
+    .tt-tab.is-today:not(.active) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .tt-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+    }
+
+    .tt-time {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Focus Score & Mood-Focus Trend Chart */
+    .focus-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .focus-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .focus-pill {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .focus-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--bg);
+    }
+
+    .trend-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px 8px;
+      margin-bottom: 12px;
+    }
+
+    .trend-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .trend-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    @media (max-width: 1100px) {
+      .bento-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .bento-grid, .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .clock-box {
+        border-right: none;
+        padding-right: 0;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">CF</div>
+        <div>
+          <div class="brand-title">
+            CampusFlow
+            <span class="badge-pill">AI 학습 코치</span>
+          </div>
+          <div class="brand-sub" id="greetingText">오늘도 목표를 향해 차근차근 집중해봐요!</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="clock-box">
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate">0000년 0월 0일</div>
+        </div>
+        <button class="btn" id="exportBtn" title="JSON 파일로 백업">💾 백업</button>
+        <button class="btn" id="importBtn" title="JSON 백업 파일 불러오기">📂 복원</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+        <button class="btn" id="sampleBtn" title="시연용 샘플 데이터 불러오기">✨ 샘플 채우기</button>
+        <button class="btn" id="resetBtn" title="모든 데이터 초기화">🗑️ 초기화</button>
+        <button class="btn" id="themeBtn" title="다크/라이트 테마 전환">🌙 다크모드</button>
+      </div>
+    </header>
+
+    <!-- KPI Overview -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">오늘 집중 시간</div>
+          <div class="kpi-value" id="kpiTodayMin">0분</div>
+          <div class="kpi-sub" id="kpiGoalSub">일일 목표 120분 중 0%</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--primary-soft); color: var(--primary);">⏱️</div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">할 일 달성률</div>
+          <div class="kpi-value" id="kpiTodoRate">0%</div>
+          <div class="kpi-sub" id="kpiTodoCount">0 / 0개 완료</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--success-soft); color: var(--success);">✅</div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">가장 가까운 일정</div>
+          <div class="kpi-value" id="kpiNearestDday">-</div>
+          <div class="kpi-sub" id="kpiNearestTitle">등록된 D-Day 없음</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--danger-soft); color: var(--danger);">🔥</div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">주간 누적 학습</div>
+          <div class="kpi-value" id="kpiWeekTotal">0시간</div>
+          <div class="kpi-sub" id="kpiMoodText">오늘의 컨디션: 미선택</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--warning-soft); color: var(--warning);">📊</div>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Bento Grid -->
+    <main class="bento-grid">
+      <!-- Column 1: Focus Timer + AI Coach -->
+      <div class="col-stack">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">🍅 집중 타이머</h2>
+            <span class="card-meta" id="sessionCountText">오늘 0세션</span>
+          </div>
+
+          <div class="custom-timer-row">
+            <label for="customMinutesInput">⏱️ 직접 지정 (분)</label>
+            <div class="custom-timer-controls">
+              <input
+                type="number"
+                id="customMinutesInput"
+                class="custom-min-input"
+                min="1"
+                max="180"
+                value="25"
+                aria-label="타이머 시간(분)"
+              />
+              <button type="button" class="btn btn-sm" id="applyCustomTimerBtn">적용</button>
+            </div>
+          </div>
+
+          <div class="timer-ring-wrap">
+            <svg width="210" height="210" viewBox="0 0 210 210">
+              <circle cx="105" cy="105" r="92" fill="none" stroke="var(--border)" stroke-width="10" />
+              <circle
+                id="timerProgress"
+                cx="105" cy="105" r="92"
+                fill="none"
+                stroke="var(--primary)"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="578.05"
+                stroke-dashoffset="0"
+              />
+            </svg>
+            <div class="timer-center">
+              <div class="timer-digits" id="timerDisplay">25:00</div>
+              <div class="timer-status" id="timerStatus">집중 준비 완료</div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="startPauseBtn">▶ 시작</button>
+            <button class="btn" id="resetTimerBtn">↺ 리셋</button>
+            <button class="btn" id="completeNowBtn" title="테스트/빠른 기록용으로 현재 세션 완료 처리">+15분 기록</button>
+          </div>
+
+          <div class="subject-row">
+            <span>📚 집중 과목 태그</span>
+            <select class="select-clean" id="subjectSelect">
+              <option value="과제">과제</option>
+              <option value="전공공부" selected>전공공부</option>
+              <option value="대학시험">대학시험</option>
+              <option value="자격증">자격증</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card coach-card">
+          <div class="card-header">
+            <h2 class="card-title">🤖 스마트 학습 코치</h2>
+            <button class="btn btn-sm btn-primary" id="generatePlanBtn">플랜 생성</button>
+          </div>
+          <p class="coach-message" id="coachInsight">
+            데이터를 분석하고 있어요...
+          </p>
+          <ul class="coach-plan-list" id="coachPlanList"></ul>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">🍩 과목별 학습 비중</h2>
+            <span class="card-meta" id="donutTotalText">총 0분</span>
+          </div>
+          <div class="donut-wrap">
+            <svg id="donutSvg" width="136" height="136" viewBox="0 0 136 136"></svg>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Column 2: To-Do List + Weekly Chart -->
+      <div class="col-stack">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📝 오늘의 할 일 & 과제</h2>
+            <span class="card-meta" id="todoSummaryText">0개 남음</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>오늘의 진행도</span>
+              <span id="todoProgressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="todoProgressFill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <form id="todoForm" class="input-row" style="flex-wrap: wrap;">
+            <input
+              type="text"
+              id="todoInput"
+              class="input-control"
+              placeholder="할 일을 입력하세요 (예: 과제 PPT 초안 작성)"
+              required
+              style="flex: 1 1 200px;"
+            />
+            <select id="todoSubject" class="select-clean">
+              <option value="과제">과제</option>
+              <option value="전공공부">전공공부</option>
+              <option value="대학시험">대학시험</option>
+              <option value="자격증">자격증</option>
+              <option value="기타">기타</option>
+            </select>
+            <select id="todoPriority" class="select-clean">
+              <option value="high">높음</option>
+              <option value="mid" selected>보통</option>
+              <option value="low">낮음</option>
+            </select>
+            <button type="submit" class="btn btn-primary">추가</button>
+          </form>
+
+          <div class="filter-pills">
+            <button class="filter-pill active" data-filter="all">전체</button>
+            <button class="filter-pill" data-filter="active">진행중</button>
+            <button class="filter-pill" data-filter="done">완료</button>
+          </div>
+
+          <ul class="todo-list" id="todoList"></ul>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📈 주간 집중 시간 그래프</h2>
+            <span class="card-meta">단위: 분 (최근 7일)</span>
+          </div>
+          <div class="chart-box">
+            <div class="bar-chart" id="weeklyBarChart"></div>
+            <div class="bar-labels" id="weeklyBarLabels"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">🗓️ 대학 강의 시간표</h2>
+            <span class="card-meta" id="ttCountText">총 0개 강의</span>
+          </div>
+
+          <div class="tt-tabs" id="ttTabs">
+            <button type="button" class="tt-tab" data-day="전체">전체</button>
+            <button type="button" class="tt-tab" data-day="월">월</button>
+            <button type="button" class="tt-tab" data-day="화">화</button>
+            <button type="button" class="tt-tab" data-day="수">수</button>
+            <button type="button" class="tt-tab" data-day="목">목</button>
+            <button type="button" class="tt-tab" data-day="금">금</button>
+          </div>
+
+          <form id="ttForm" class="input-row" style="flex-wrap: wrap;">
+            <select id="ttDay" class="select-clean">
+              <option value="월">월요일</option>
+              <option value="화">화요일</option>
+              <option value="수">수요일</option>
+              <option value="목">목요일</option>
+              <option value="금">금요일</option>
+            </select>
+            <input type="text" id="ttTime" class="input-control" placeholder="시간 (예: 09:00~10:30)" required style="flex: 0 1 135px;" />
+            <input type="text" id="ttName" class="input-control" placeholder="강의명 (예: AI 웹프로그래밍)" required style="flex: 1 1 145px;" />
+            <input type="text" id="ttRoom" class="input-control" placeholder="강의실" style="flex: 0 1 95px;" />
+            <button type="submit" class="btn btn-primary">추가</button>
+          </form>
+
+          <div class="tt-list" id="ttList"></div>
+        </section>
+      </div>
+
+      <!-- Column 3: D-Day + Mood & Focus Trend Chart + Memo -->
+      <div class="col-stack">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📅 시험 & 마감 D-Day</h2>
+            <span class="card-meta" id="ddayCountText">0개 일정</span>
+          </div>
+
+          <form id="ddayForm" class="input-row" style="flex-wrap: wrap;">
+            <input
+              type="text"
+              id="ddayTitle"
+              class="input-control"
+              placeholder="일정명 (예: AI 앱 과제)"
+              required
+              style="flex: 1 1 150px;"
+            />
+            <input type="date" id="ddayDate" class="input-control" required style="flex: 0 0 142px;" />
+            <button type="submit" class="btn btn-primary">등록</button>
+          </form>
+
+          <div class="dday-list" id="ddayList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">💭 오늘의 기분·집중도 & 그래프</h2>
+            <span class="card-meta" id="noteSavedText">자동 저장됨</span>
+          </div>
+          <div class="mood-grid" id="moodGrid">
+            <button type="button" class="mood-btn" data-mood="최고"><span class="emoji">😄</span>최고</button>
+            <button type="button" class="mood-btn" data-mood="좋음"><span class="emoji">🙂</span>좋음</button>
+            <button type="button" class="mood-btn" data-mood="보통"><span class="emoji">😐</span>보통</button>
+            <button type="button" class="mood-btn" data-mood="피곤"><span class="emoji">😫</span>피곤</button>
+          </div>
+
+          <div class="focus-row">
+            <span style="font-size:0.82rem; font-weight:700;">🎯 오늘의 집중도 (1~5점)</span>
+            <div class="focus-pills" id="focusPills">
+              <button type="button" class="focus-pill" data-focus="1">1</button>
+              <button type="button" class="focus-pill" data-focus="2">2</button>
+              <button type="button" class="focus-pill" data-focus="3">3</button>
+              <button type="button" class="focus-pill" data-focus="4">4</button>
+              <button type="button" class="focus-pill" data-focus="5">5</button>
+            </div>
+          </div>
+
+          <div class="trend-box">
+            <div class="trend-header">
+              <span>최근 7일 기분·집중도 추이</span>
+              <div class="trend-legend">
+                <span><span class="trend-dot" style="background:var(--primary);"></span>기분</span>
+                <span><span class="trend-dot" style="background:var(--accent);"></span>집중도</span>
+              </div>
+            </div>
+            <svg id="moodFocusSvg" viewBox="0 0 320 120" style="width:100%; height:auto; display:block;"></svg>
+          </div>
+
+          <textarea
+            id="dailyNote"
+            class="note-area"
+            placeholder="오늘 공부하면서 느낀 점이나 내일 이어서 할 내용을 적어보세요..."
+          ></textarea>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">알림</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "campusflow_dashboard_v3";
+      const CIRCUMFERENCE = 2 * Math.PI * 92;
+      const DAILY_GOAL_MIN = 120;
+      const DEFAULT_FOCUS_SECONDS = 25 * 60;
+      const MOOD_SCORE = { "최고": 5, "좋음": 4, "보통": 3, "피곤": 2 };
+      const SUBJECT_COLORS = {
+        "과제": "#111111",
+        "전공공부": "#3f3f46",
+        "대학시험": "#52525b",
+        "자격증": "#71717a",
+        "기타": "#a1a1aa"
+      };
+
+      function getLocalDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(date, offset) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function createDefaultState() {
+        const today = new Date();
+        const todayKey = getLocalDateKey(today);
+        return {
+          theme: "light",
+          todos: [
+            { id: Date.now() + 1, text: "CampusFlow 실행화면 캡처하기", subject: "과제", priority: "high", done: false },
+            { id: Date.now() + 2, text: "PPT 기획의도·도구·배포링크 정리", subject: "과제", priority: "high", done: false },
+            { id: Date.now() + 3, text: "이산수학·C 프로그래밍 핵심 요약", subject: "전공공부", priority: "low", done: true }
+          ],
+          ddays: [
+            { id: Date.now() + 10, title: "AI 앱 과제 제출", date: "2026-12-19" },
+            { id: Date.now() + 11, title: "겨울방학 시작", date: getLocalDateKey(addDays(today, 5)) }
+          ],
+          timetable: [
+            { id: 301, day: "월", time: "09:00~10:30", name: "C 프로그래밍", room: "공학관 302" },
+            { id: 302, day: "화", time: "13:00~14:30", name: "이산수학", room: "정보관 204" },
+            { id: 303, day: "수", time: "10:30~12:00", name: "데이터사이언스기초", room: "창의관 105" },
+            { id: 304, day: "목", time: "15:00~16:30", name: "웹프로그래밍", room: "공학관 401" },
+            { id: 305, day: "금", time: "11:00~12:30", name: "영어커뮤니케이션", room: "인문관 201" }
+          ],
+          studyLogs: {
+            [getLocalDateKey(addDays(today, -3))]: 70,
+            [getLocalDateKey(addDays(today, -2))]: 55,
+            [getLocalDateKey(addDays(today, -1))]: 90,
+            [todayKey]: 25
+          },
+          subjectMinutes: {
+            "과제": 25
+          },
+          sessionsToday: {
+            date: todayKey,
+            count: 1
+          },
+          moodByDate: {
+            [getLocalDateKey(addDays(today, -3))]: "보통",
+            [getLocalDateKey(addDays(today, -2))]: "좋음",
+            [getLocalDateKey(addDays(today, -1))]: "최고",
+            [todayKey]: "좋음"
+          },
+          focusByDate: {
+            [getLocalDateKey(addDays(today, -3))]: 3,
+            [getLocalDateKey(addDays(today, -2))]: 4,
+            [getLocalDateKey(addDays(today, -1))]: 5,
+            [todayKey]: 4
+          },
+          noteByDate: {
+            [todayKey]: "모노톤 테마 적용 완료! GitHub Pages 배포 후 PPT에 링크 넣자."
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            timetable: Array.isArray(parsed.timetable) ? parsed.timetable : def.timetable,
+            studyLogs: parsed.studyLogs || def.studyLogs,
+            subjectMinutes: parsed.subjectMinutes || def.subjectMinutes,
+            moodByDate: parsed.moodByDate || {},
+            focusByDate: parsed.focusByDate || {},
+            noteByDate: parsed.noteByDate || {}
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let currentFilter = "all";
+      let selectedTtDay = "전체";
+
+      // Timer runtime state
+      let totalSeconds = DEFAULT_FOCUS_SECONDS;
+      let remainingSeconds = DEFAULT_FOCUS_SECONDS;
+      let timerInterval = null;
+      let isRunning = false;
+
+      // DOM elements
+      const themeBtn = document.getElementById("themeBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      const importBtn = document.getElementById("importBtn");
+      const importFile = document.getElementById("importFile");
+      const sampleBtn = document.getElementById("sampleBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const clockTimeEl = document.getElementById("clockTime");
+      const clockDateEl = document.getElementById("clockDate");
+      const greetingTextEl = document.getElementById("greetingText");
+
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerStatus = document.getElementById("timerStatus");
+      const timerProgress = document.getElementById("timerProgress");
+      const customMinutesInput = document.getElementById("customMinutesInput");
+      const applyCustomTimerBtn = document.getElementById("applyCustomTimerBtn");
+      const startPauseBtn = document.getElementById("startPauseBtn");
+      const resetTimerBtn = document.getElementById("resetTimerBtn");
+      const completeNowBtn = document.getElementById("completeNowBtn");
+      const subjectSelect = document.getElementById("subjectSelect");
+      const sessionCountText = document.getElementById("sessionCountText");
+
+      const todoForm = document.getElementById("todoForm");
+      const todoInput = document.getElementById("todoInput");
+      const todoSubject = document.getElementById("todoSubject");
+      const todoPriority = document.getElementById("todoPriority");
+      const todoListEl = document.getElementById("todoList");
+
+      const ddayForm = document.getElementById("ddayForm");
+      const ddayTitle = document.getElementById("ddayTitle");
+      const ddayDate = document.getElementById("ddayDate");
+      const ddayListEl = document.getElementById("ddayList");
+
+      const ttForm = document.getElementById("ttForm");
+      const ttDay = document.getElementById("ttDay");
+      const ttTime = document.getElementById("ttTime");
+      const ttName = document.getElementById("ttName");
+      const ttRoom = document.getElementById("ttRoom");
+      const ttListEl = document.getElementById("ttList");
+
+      const dailyNoteEl = document.getElementById("dailyNote");
+      const noteSavedText = document.getElementById("noteSavedText");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.36);
+          });
+        } catch (e) {
+          // ignore audio block
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        themeBtn.textContent = state.theme === "dark" ? "☀️ 라이트모드" : "🌙 다크모드";
+      }
+
+      themeBtn.addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyTheme();
+        saveState();
+      });
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        clockTimeEl.textContent = `${hh}:${mm}:${ss}`;
+
+        const days = ["일", "월", "화", "수", "목", "금", "토"];
+        clockDateEl.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+        const h = now.getHours();
+        if (h < 12) greetingTextEl.textContent = "좋은 아침이에요! 오늘의 핵심 과제부터 가볍게 시작해봐요.";
+        else if (h < 18) greetingTextEl.textContent = "오후 집중 타임! 타이머로 몰입도를 높여보세요.";
+        else greetingTextEl.textContent = "오늘 하루도 수고했어요! 남은 과제 정리하고 깔끔하게 마무리해요.";
+      }
+
+      // Timer logic
+      function renderTimer() {
+        const m = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+        const s = String(remainingSeconds % 60).padStart(2, "0");
+        timerDisplay.textContent = `${m}:${s}`;
+        const ratio = remainingSeconds / totalSeconds;
+        timerProgress.style.strokeDasharray = String(CIRCUMFERENCE);
+        timerProgress.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
+        timerProgress.style.stroke = "var(--primary)";
+        startPauseBtn.textContent = isRunning ? "⏸ 일시정지" : "▶ 시작";
+
+        const todayKey = getLocalDateKey();
+        const sessions = state.sessionsToday && state.sessionsToday.date === todayKey ? state.sessionsToday.count : 0;
+        sessionCountText.textContent = `오늘 ${sessions}세션`;
+      }
+
+      function applyCustomMinutes() {
+        const mins = Math.floor(Number(customMinutesInput.value));
+        if (!Number.isFinite(mins) || mins < 1 || mins > 180) {
+          showToast("1~180 사이의 분을 입력해주세요.");
+          return;
+        }
+        pauseTimer();
+        totalSeconds = mins * 60;
+        remainingSeconds = totalSeconds;
+        customMinutesInput.value = String(mins);
+        timerStatus.textContent = `${mins}분 설정 완료`;
+        renderTimer();
+        showToast(`타이머를 ${mins}분으로 맞췄어요.`);
+      }
+
+      function logStudyMinutes(minutes) {
+        const todayKey = getLocalDateKey();
+        const subj = subjectSelect.value;
+        state.studyLogs[todayKey] = (state.studyLogs[todayKey] || 0) + minutes;
+        state.subjectMinutes[subj] = (state.subjectMinutes[subj] || 0) + minutes;
+        if (!state.sessionsToday || state.sessionsToday.date !== todayKey) {
+          state.sessionsToday = { date: todayKey, count: 0 };
+        }
+        state.sessionsToday.count += 1;
+        saveState();
+        renderAll();
+      }
+
+      function startTimer() {
+        if (isRunning) return;
+        isRunning = true;
+        timerStatus.textContent = `${subjectSelect.value} 집중 중...`;
+        renderTimer();
+
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds -= 1;
+            renderTimer();
+          } else {
+            const completedMinutes = Math.max(1, Math.round(totalSeconds / 60));
+            pauseTimer();
+            playChime();
+            logStudyMinutes(completedMinutes);
+            timerStatus.textContent = "집중 세션 완료!";
+            showToast(`${completedMinutes}분 집중 완료! 학습 기록에 반영되었어요.`);
+            remainingSeconds = totalSeconds;
+            renderTimer();
+          }
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        isRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        if (remainingSeconds < totalSeconds && remainingSeconds > 0) {
+          timerStatus.textContent = "일시정지됨";
+        }
+        renderTimer();
+      }
+
+      applyCustomTimerBtn.addEventListener("click", applyCustomMinutes);
+      customMinutesInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyCustomMinutes();
+        }
+      });
+
+      startPauseBtn.addEventListener("click", () => {
+        if (isRunning) pauseTimer();
+        else startTimer();
+      });
+
+      resetTimerBtn.addEventListener("click", () => {
+        pauseTimer();
+        remainingSeconds = totalSeconds;
+        timerStatus.textContent = "집중 준비 완료";
+        renderTimer();
+      });
+
+      completeNowBtn.addEventListener("click", () => {
+        logStudyMinutes(15);
+        showToast(`${subjectSelect.value} +15분 학습이 기록되었어요!`);
+      });
+
+      // Todos
+      function renderTodos() {
+        const total = state.todos.length;
+        const doneCount = state.todos.filter((t) => t.done).length;
+        const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+
+        document.getElementById("todoSummaryText").textContent = `${total - doneCount}개 남음`;
+        document.getElementById("todoProgressPct").textContent = `${pct}%`;
+        document.getElementById("todoProgressFill").style.width = `${pct}%`;
+
+        const filtered = state.todos.filter((t) => {
+          if (currentFilter === "active") return !t.done;
+          if (currentFilter === "done") return t.done;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          todoListEl.innerHTML = `<li class="empty-state">표시할 할 일이 없어요. 새로운 목표를 추가해보세요!</li>`;
+          return;
+        }
+
+        const prioLabel = { high: "높음", mid: "보통", low: "낮음" };
+        todoListEl.innerHTML = filtered
+          .map((t) => `
+            <li class="todo-item ${t.done ? "done" : ""}">
+              <div class="todo-left" data-toggle="${t.id}">
+                <div class="todo-check">${t.done ? "✓" : ""}</div>
+                <span class="todo-text" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <span class="tag tag-subj">${escapeHtml(t.subject)}</span>
+                <span class="tag tag-${t.priority}">${prioLabel[t.priority] || "보통"}</span>
+                <button class="btn btn-sm btn-ghost" data-del-todo="${t.id}" title="삭제">✕</button>
+              </div>
+            </li>
+          `)
+          .join("");
+      }
+
+      todoForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = todoInput.value.trim();
+        if (!text) return;
+        state.todos.unshift({
+          id: Date.now(),
+          text,
+          subject: todoSubject.value,
+          priority: todoPriority.value,
+          done: false
+        });
+        todoInput.value = "";
+        saveState();
+        renderAll();
+        showToast("할 일이 추가되었어요.");
+      });
+
+      todoListEl.addEventListener("click", (e) => {
+        const toggleEl = e.target.closest("[data-toggle]");
+        if (toggleEl) {
+          const id = Number(toggleEl.dataset.toggle);
+          const item = state.todos.find((t) => t.id === id);
+          if (item) {
+            item.done = !item.done;
+            saveState();
+            renderAll();
+          }
+          return;
+        }
+        const delBtn = e.target.closest("[data-del-todo]");
+        if (delBtn) {
+          const id = Number(delBtn.dataset.delTodo);
+          state.todos = state.todos.filter((t) => t.id !== id);
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          currentFilter = pill.dataset.filter;
+          document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          renderTodos();
+        });
+      });
+
+      // D-Days
+      function calcDiffDays(dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const target = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / (1000 * 60 * 60 * 24));
+      }
+
+      function renderDdays() {
+        const sorted = [...state.ddays].sort((a, b) => a.date.localeCompare(b.date));
+        document.getElementById("ddayCountText").textContent = `${sorted.length}개 일정`;
+
+        if (sorted.length === 0) {
+          ddayListEl.innerHTML = `<div class="empty-state">등록된 시험이나 마감 일정이 없어요.</div>`;
+          return;
+        }
+
+        ddayListEl.innerHTML = sorted
+          .map((item) => {
+            const diff = calcDiffDays(item.date);
+            let label = "";
+            let cls = "dday-normal";
+            if (diff === 0) {
+              label = "D-Day";
+              cls = "dday-urgent";
+            } else if (diff > 0) {
+              label = `D-${diff}`;
+              if (diff <= 3) cls = "dday-urgent";
+              else if (diff <= 7) cls = "dday-soon";
+            } else {
+              label = `D+${Math.abs(diff)}`;
+              cls = "dday-past";
+            }
+
+            return `
+              <div class="dday-item">
+                <div style="min-width:0;">
+                  <div style="font-size:0.88rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    ${escapeHtml(item.title)}
+                  </div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(item.date)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="dday-badge ${cls}">${label}</span>
+                  <button class="btn btn-sm btn-ghost" data-del-dday="${item.id}" title="삭제">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      ddayForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = ddayTitle.value.trim();
+        const date = ddayDate.value;
+        if (!title || !date) return;
+        state.ddays.push({ id: Date.now(), title, date });
+        ddayTitle.value = "";
+        saveState();
+        renderAll();
+        showToast("D-Day 일정이 등록되었어요.");
+      });
+
+      ddayListEl.addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-del-dday]");
+        if (!delBtn) return;
+        const id = Number(delBtn.dataset.delDday);
+        state.ddays = state.ddays.filter((d) => d.id !== id);
+        saveState();
+        renderAll();
+      });
+
+      // Weekly Bar Chart
+      function renderWeeklyChart() {
+        const chartEl = document.getElementById("weeklyBarChart");
+        const labelsEl = document.getElementById("weeklyBarLabels");
+        const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+        const today = new Date();
+        const todayKey = getLocalDateKey(today);
+
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = addDays(today, -i);
+          const key = getLocalDateKey(d);
+          days.push({
+            key,
+            label: i === 0 ? "오늘" : dayNames[d.getDay()],
+            min: state.studyLogs[key] || 0,
+            isToday: key === todayKey
+          });
+        }
+
+        const maxVal = Math.max(60, ...days.map((d) => d.min));
+        chartEl.innerHTML = days
+          .map((d) => {
+            const pct = Math.max(4, Math.round((d.min / maxVal) * 100));
+            return `
+              <div class="bar-col ${d.isToday ? "today" : ""}" title="${d.key}: ${d.min}분">
+                <div class="bar-val">${d.min}</div>
+                <div class="bar-fill" style="height:${pct}%;"></div>
+              </div>
+            `;
+          })
+          .join("");
+
+        labelsEl.innerHTML = days
+          .map((d) => `<div class="${d.isToday ? "today" : ""}">${d.label}</div>`)
+          .join("");
+      }
+
+      // Subject Donut Chart
+      function renderDonutChart() {
+        const svg = document.getElementById("donutSvg");
+        const legend = document.getElementById("donutLegend");
+        const totalText = document.getElementById("donutTotalText");
+
+        const entries = Object.entries(state.subjectMinutes || {}).filter(([, val]) => val > 0);
+        const total = entries.reduce((acc, [, v]) => acc + v, 0);
+        totalText.textContent = `총 ${total}분`;
+
+        const r = 50;
+        const c = 2 * Math.PI * r;
+
+        if (total === 0) {
+          svg.innerHTML = `
+            <circle cx="68" cy="68" r="${r}" fill="none" stroke="var(--border)" stroke-width="18"></circle>
+            <text x="68" y="72" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-weight="700">0분</text>
+          `;
+          legend.innerHTML = `<div class="empty-state" style="padding:8px 0;">집중 타이머를 사용하면 과목별 비중이 표시돼요.</div>`;
+          return;
+        }
+
+        let offset = 0;
+        const circles = entries.map(([subj, val]) => {
+          const frac = val / total;
+          const dash = frac * c;
+          const color = SUBJECT_COLORS[subj] || "#3f3f46";
+          const seg = `
+            <circle
+              cx="68" cy="68" r="${r}"
+              fill="none"
+              stroke="${color}"
+              stroke-width="18"
+              stroke-dasharray="${dash} ${c - dash}"
+              stroke-dashoffset="${-offset}"
+              transform="rotate(-90 68 68)"
+            ></circle>
+          `;
+          offset += dash;
+          return seg;
+        }).join("");
+
+        svg.innerHTML = `
+          <circle cx="68" cy="68" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="18"></circle>
+          ${circles}
+          <text x="68" y="65" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="800">${total}분</text>
+          <text x="68" y="81" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="600">누적 학습</text>
+        `;
+
+        legend.innerHTML = entries
+          .sort((a, b) => b[1] - a[1])
+          .map(([subj, val]) => {
+            const pct = Math.round((val / total) * 100);
+            const color = SUBJECT_COLORS[subj] || "#3f3f46";
+            return `
+              <div class="legend-item">
+                <span class="legend-left">
+                  <span class="legend-dot" style="background:${color};"></span>
+                  ${escapeHtml(subj)}
+                </span>
+                <span style="color:var(--text-muted); font-weight:700;">${val}분 (${pct}%)</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Timetable
+      function renderTimetable() {
+        const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+        const todayKor = dayNames[new Date().getDay()];
+        const dayOrder = { "월": 1, "화": 2, "수": 3, "목": 4, "금": 5 };
+
+        document.querySelectorAll(".tt-tab").forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.day === selectedTtDay);
+          tab.classList.toggle("is-today", tab.dataset.day === todayKor);
+        });
+
+        const list = (state.timetable || [])
+          .filter((item) => selectedTtDay === "전체" || item.day === selectedTtDay)
+          .sort((a, b) => (dayOrder[a.day] || 9) - (dayOrder[b.day] || 9) || a.time.localeCompare(b.time));
+
+        document.getElementById("ttCountText").textContent = `총 ${(state.timetable || []).length}개 강의`;
+
+        if (list.length === 0) {
+          ttListEl.innerHTML = `<div class="empty-state">해당 요일에 등록된 강의가 없어요. 공강이거나 강의를 추가해보세요!</div>`;
+          return;
+        }
+
+        ttListEl.innerHTML = list
+          .map((item) => `
+            <div class="tt-item">
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="tag tag-subj">${escapeHtml(item.day)}요일</span>
+                  <span class="tt-time">${escapeHtml(item.time)}</span>
+                </div>
+                <div style="font-size:0.88rem; font-weight:700; margin-top:3px;">
+                  ${escapeHtml(item.name)}
+                  ${item.room ? `<span style="font-size:0.77rem; font-weight:600; color:var(--text-muted);"> · ${escapeHtml(item.room)}</span>` : ""}
+                </div>
+              </div>
+              <button class="btn btn-sm btn-ghost" data-del-tt="${item.id}" title="삭제">✕</button>
+            </div>
+          `)
+          .join("");
+      }
+
+      document.getElementById("ttTabs").addEventListener("click", (e) => {
+        const tab = e.target.closest(".tt-tab");
+        if (!tab) return;
+        selectedTtDay = tab.dataset.day;
+        renderTimetable();
+      });
+
+      ttForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = ttName.value.trim();
+        const time = ttTime.value.trim();
+        if (!name || !time) return;
+        state.timetable.push({
+          id: Date.now(),
+          day: ttDay.value,
+          time,
+          name,
+          room: ttRoom.value.trim()
+        });
+        ttTime.value = "";
+        ttName.value = "";
+        ttRoom.value = "";
+        saveState();
+        renderTimetable();
+        showToast("강의가 시간표에 추가되었어요.");
+      });
+
+      ttListEl.addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-del-tt]");
+        if (!delBtn) return;
+        const id = Number(delBtn.dataset.delTt);
+        state.timetable = state.timetable.filter((item) => item.id !== id);
+        saveState();
+        renderTimetable();
+      });
+
+      // Mood, Focus Score & Trend Chart
+      function renderMoodAndNote() {
+        const todayKey = getLocalDateKey();
+        const activeMood = state.moodByDate[todayKey] || "";
+        const activeFocus = Number(state.focusByDate[todayKey] || 0);
+        document.querySelectorAll(".mood-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.mood === activeMood);
+        });
+        document.querySelectorAll(".focus-pill").forEach((pill) => {
+          pill.classList.toggle("active", Number(pill.dataset.focus) === activeFocus);
+        });
+        dailyNoteEl.value = state.noteByDate[todayKey] || "";
+      }
+
+      function renderMoodFocusChart() {
+        const svg = document.getElementById("moodFocusSvg");
+        const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+        const today = new Date();
+        const W = 320;
+        const H = 120;
+        const padL = 24;
+        const padR = 14;
+        const padT = 14;
+        const padB = 24;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const points = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = addDays(today, -i);
+          const key = getLocalDateKey(d);
+          const moodVal = MOOD_SCORE[state.moodByDate[key]] || null;
+          const focusVal = state.focusByDate[key] ? Number(state.focusByDate[key]) : null;
+          const idx = 6 - i;
+          const x = padL + (idx / 6) * plotW;
+          points.push({
+            label: i === 0 ? "오늘" : dayNames[d.getDay()],
+            x,
+            moodVal,
+            focusVal
+          });
+        }
+
+        const yFor = (val) => padT + ((5 - val) / 4) * plotH;
+
+        const gridLines = [1, 3, 5].map((v) => {
+          const y = yFor(v);
+          return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1" />
+            <text x="6" y="${y + 3}" fill="var(--text-muted)" font-size="9" font-weight="700">${v}</text>
+          `;
+        }).join("");
+
+        const buildSeries = (key, color, dash = "") => {
+          const valid = points.filter((p) => p[key] !== null);
+          if (valid.length === 0) return "";
+          const coords = valid.map((p) => `${p.x.toFixed(1)},${yFor(p[key]).toFixed(1)}`).join(" ");
+          const dots = valid.map((p) => {
+            const cy = yFor(p[key]).toFixed(1);
+            return `<circle cx="${p.x.toFixed(1)}" cy="${cy}" r="3.6" fill="${color}" stroke="var(--surface)" stroke-width="1.5"><title>${p.label}: ${p[key]}점</title></circle>`;
+          }).join("");
+          return `
+            ${valid.length > 1 ? `<polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />` : ""}
+            ${dots}
+          `;
+        };
+
+        const xLabels = points.map((p, idx) => `
+          <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${idx === 6 ? "var(--primary)" : "var(--text-muted)"}" font-size="9.5" font-weight="700">${p.label}</text>
+        `).join("");
+
+        svg.innerHTML = `
+          ${gridLines}
+          ${buildSeries("moodVal", "var(--primary)")}
+          ${buildSeries("focusVal", "var(--accent)", "4 2")}
+          ${xLabels}
+        `;
+      }
+
+      document.getElementById("moodGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest(".mood-btn");
+        if (!btn) return;
+        const todayKey = getLocalDateKey();
+        state.moodByDate[todayKey] = btn.dataset.mood;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("focusPills").addEventListener("click", (e) => {
+        const pill = e.target.closest(".focus-pill");
+        if (!pill) return;
+        const todayKey = getLocalDateKey();
+        state.focusByDate[todayKey] = Number(pill.dataset.focus);
+        saveState();
+        renderAll();
+        showToast(`오늘의 집중도를 ${pill.dataset.focus}점으로 기록했어요.`);
+      });
+
+      dailyNoteEl.addEventListener("input", () => {
+        const todayKey = getLocalDateKey();
+        state.noteByDate[todayKey] = dailyNoteEl.value;
+        noteSavedText.textContent = "저장 중...";
+        saveState();
+        setTimeout(() => {
+          noteSavedText.textContent = "자동 저장됨";
+        }, 350);
+      });
+
+      // KPIs & Smart AI Coach
+      function renderKPIs() {
+        const todayKey = getLocalDateKey();
+        const todayMin = state.studyLogs[todayKey] || 0;
+        const goalPct = Math.min(100, Math.round((todayMin / DAILY_GOAL_MIN) * 100));
+        document.getElementById("kpiTodayMin").textContent = `${todayMin}분`;
+        document.getElementById("kpiGoalSub").textContent = `일일 목표 ${DAILY_GOAL_MIN}분 중 ${goalPct}%`;
+
+        const totalTodos = state.todos.length;
+        const doneTodos = state.todos.filter((t) => t.done).length;
+        const todoRate = totalTodos === 0 ? 0 : Math.round((doneTodos / totalTodos) * 100);
+        document.getElementById("kpiTodoRate").textContent = `${todoRate}%`;
+        document.getElementById("kpiTodoCount").textContent = `${doneTodos} / ${totalTodos}개 완료`;
+
+        const upcoming = state.ddays
+          .map((d) => ({ ...d, diff: calcDiffDays(d.date) }))
+          .filter((d) => d.diff >= 0)
+          .sort((a, b) => a.diff - b.diff);
+
+        if (upcoming.length > 0) {
+          const top = upcoming[0];
+          document.getElementById("kpiNearestDday").textContent = top.diff === 0 ? "D-Day" : `D-${top.diff}`;
+          document.getElementById("kpiNearestTitle").textContent = top.title;
+        } else {
+          document.getElementById("kpiNearestDday").textContent = "-";
+          document.getElementById("kpiNearestTitle").textContent = "예정된 일정 없음";
+        }
+
+        const today = new Date();
+        let weekMin = 0;
+        for (let i = 0; i < 7; i++) {
+          weekMin += state.studyLogs[getLocalDateKey(addDays(today, -i))] || 0;
+        }
+        const hours = (weekMin / 60).toFixed(1);
+        document.getElementById("kpiWeekTotal").textContent = `${hours}시간`;
+
+        const mood = state.moodByDate[todayKey];
+        const focus = state.focusByDate[todayKey];
+        document.getElementById("kpiMoodText").textContent = `기분: ${mood || "미선택"} · 집중: ${focus ? focus + "/5" : "-"}`;
+      }
+
+      function renderCoachInsight(withPlan = false) {
+        const todayKey = getLocalDateKey();
+        const todayMin = state.studyLogs[todayKey] || 0;
+        const mood = state.moodByDate[todayKey] || "";
+        const activeTodos = state.todos.filter((t) => !t.done);
+        const highPriority = activeTodos.filter((t) => t.priority === "high");
+        const urgentDday = state.ddays
+          .map((d) => ({ ...d, diff: calcDiffDays(d.date) }))
+          .filter((d) => d.diff >= 0 && d.diff <= 3)
+          .sort((a, b) => a.diff - b.diff)[0];
+
+        let msg = "";
+        if (urgentDday) {
+          const when = urgentDday.diff === 0 ? "오늘 마감" : `D-${urgentDday.diff}`;
+          msg = `<strong>${escapeHtml(urgentDday.title)}</strong> 일정이 <strong>${when}</strong>이에요! `;
+        } else if (todayMin < 50) {
+          msg = `오늘 아직 집중 시간이 <strong>${todayMin}분</strong>이에요. 부담 없이 25분부터 먼저 시작해보는 걸 추천해요! `;
+        } else {
+          msg = `벌써 오늘 <strong>${todayMin}분</strong>이나 집중했어요! 아주 좋은 페이스를 유지하고 있어요. `;
+        }
+
+        if (highPriority.length > 0) {
+          msg += `우선순위가 높은 <strong>"${escapeHtml(highPriority[0].text)}"</strong>부터 끝내면 효율이 가장 높아요.`;
+        } else if (activeTodos.length === 0 && state.todos.length > 0) {
+          msg += `오늘 등록한 할 일을 모두 완료했어요! 가벼운 회고 후 푹 쉬세요.`;
+        }
+
+        if (mood === "피곤") {
+          msg += ` 컨디션이 피곤함이니 짧은 휴식을 자주 가져가세요.`;
+        }
+
+        document.getElementById("coachInsight").innerHTML = msg;
+
+        const planListEl = document.getElementById("coachPlanList");
+        if (!withPlan) {
+          if (planListEl.children.length === 0) {
+            planListEl.innerHTML = `
+              <li class="coach-plan-item">
+                <span>💡 <strong>플랜 생성</strong>을 누르면 남은 할 일을 집중 블록으로 자동 배분해드려요.</span>
+              </li>
+            `;
+          }
+          return;
+        }
+
+        if (activeTodos.length === 0) {
+          planListEl.innerHTML = `
+            <li class="coach-plan-item">
+              <span>🎉 남은 할 일이 없어요! 새 할 일을 추가하거나 복습 1세션을 진행해보세요.</span>
+            </li>
+          `;
+          return;
+        }
+
+        const prioWeight = { high: 0, mid: 1, low: 2 };
+        const sortedTasks = [...activeTodos].sort((a, b) => prioWeight[a.priority] - prioWeight[b.priority]).slice(0, 3);
+        planListEl.innerHTML = sortedTasks.map((t, idx) => {
+          const duration = t.priority === "high" ? "50분 (2세션)" : "25분 (1세션)";
+          return `
+            <li class="coach-plan-item">
+              <span><strong>${idx + 1}교시:</strong> ${escapeHtml(t.text)}</span>
+              <span class="tag tag-subj">${duration}</span>
+            </li>
+          `;
+        }).join("");
+
+        showToast("남은 할 일 기반 맞춤 집중 플랜을 생성했어요!");
+      }
+
+      document.getElementById("generatePlanBtn").addEventListener("click", () => {
+        renderCoachInsight(true);
+      });
+
+      // Backup & Restore (JSON)
+      exportBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `campusflow-backup-${getLocalDateKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("JSON 백업 파일을 다운로드했어요.");
+      });
+
+      importBtn.addEventListener("click", () => importFile.click());
+
+      importFile.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const def = createDefaultState();
+            state = {
+              ...def,
+              ...parsed,
+              timetable: Array.isArray(parsed.timetable) ? parsed.timetable : def.timetable,
+              studyLogs: parsed.studyLogs || {},
+              subjectMinutes: parsed.subjectMinutes || {},
+              moodByDate: parsed.moodByDate || {},
+              focusByDate: parsed.focusByDate || {},
+              noteByDate: parsed.noteByDate || {}
+            };
+            saveState();
+            renderAll();
+            showToast("백업 데이터를 복원했어요!");
+          } catch (err) {
+            showToast("올바른 JSON 백업 파일이 아니에요.");
+          }
+          importFile.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // Sample & Reset buttons
+      sampleBtn.addEventListener("click", () => {
+        const today = new Date();
+        const todayKey = getLocalDateKey(today);
+        state.todos = [
+          { id: 101, text: "CampusFlow 모노톤 대시보드 구현 완료", subject: "과제", priority: "high", done: true },
+          { id: 102, text: "PPT 기획의도 및 실행화면 캡처 정리", subject: "과제", priority: "high", done: false },
+          { id: 103, text: "C 프로그래밍 포인터·배열 복습", subject: "전공공부", priority: "mid", done: false },
+          { id: 104, text: "ADsP 기출 오답노트 점검", subject: "자격증", priority: "low", done: true }
+        ];
+        state.ddays = [
+          { id: 201, title: "AI 앱 과제 제출", date: "2026-12-19" },
+          { id: 202, title: "성적 이의신청 기간", date: getLocalDateKey(addDays(today, 4)) },
+          { id: 203, title: "겨울방학 시작", date: getLocalDateKey(addDays(today, 6)) }
+        ];
+        state.studyLogs = {
+          [getLocalDateKey(addDays(today, -6))]: 65,
+          [getLocalDateKey(addDays(today, -5))]: 90,
+          [getLocalDateKey(addDays(today, -4))]: 50,
+          [getLocalDateKey(addDays(today, -3))]: 115,
+          [getLocalDateKey(addDays(today, -2))]: 80,
+          [getLocalDateKey(addDays(today, -1))]: 140,
+          [todayKey]: 95
+        };
+        state.subjectMinutes = {
+          "과제": 240,
+          "전공공부": 195,
+          "대학시험": 110,
+          "자격증": 55,
+          "기타": 35
+        };
+        state.sessionsToday = { date: todayKey, count: 4 };
+        state.moodByDate = {
+          [getLocalDateKey(addDays(today, -6))]: "보통",
+          [getLocalDateKey(addDays(today, -5))]: "좋음",
+          [getLocalDateKey(addDays(today, -4))]: "피곤",
+          [getLocalDateKey(addDays(today, -3))]: "보통",
+          [getLocalDateKey(addDays(today, -2))]: "좋음",
+          [getLocalDateKey(addDays(today, -1))]: "최고",
+          [todayKey]: "최고"
+        };
+        state.focusByDate = {
+          [getLocalDateKey(addDays(today, -6))]: 3,
+          [getLocalDateKey(addDays(today, -5))]: 4,
+          [getLocalDateKey(addDays(today, -4))]: 2,
+          [getLocalDateKey(addDays(today, -3))]: 3,
+          [getLocalDateKey(addDays(today, -2))]: 4,
+          [getLocalDateKey(addDays(today, -1))]: 5,
+          [todayKey]: 5
+        };
+        state.noteByDate[todayKey] = "과제 핵심 파트 정리 완료! 내일은 이산수학 기출 복습부터 시작하기.";
+        saveState();
+        renderAll();
+        renderCoachInsight(true);
+        showToast("시연용 샘플 데이터를 채웠어요!");
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (!confirm("모든 학습 기록과 할 일을 초기화할까요?")) return;
+        const currentTheme = state.theme;
+        state = {
+          theme: currentTheme,
+          todos: [],
+          ddays: [],
+          timetable: [],
+          studyLogs: {},
+          subjectMinutes: {},
+          sessionsToday: { date: getLocalDateKey(), count: 0 },
+          moodByDate: {},
+          focusByDate: {},
+          noteByDate: {}
+        };
+        saveState();
+        renderAll();
+        showToast("데이터가 초기화되었습니다.");
+      });
+
+      function renderAll() {
+        applyTheme();
+        renderTimer();
+        renderTodos();
+        renderDdays();
+        renderTimetable();
+        renderWeeklyChart();
+        renderDonutChart();
+        renderMoodAndNote();
+        renderMoodFocusChart();
+        renderKPIs();
+        renderCoachInsight(false);
+      }
+
+      // Init
+      ddayDate.value = "2026-12-19";
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
